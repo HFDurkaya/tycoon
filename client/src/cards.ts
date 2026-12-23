@@ -21,7 +21,10 @@ interface Item {
 /** Where each relative seat sits: 0 is you, then clockwise as seen from above. */
 export const SEAT_DIR = [[0, 1], [-1, 0], [0, -1], [1, 0]].map(([x, z]) => new THREE.Vector3(x, 0, z));
 
-const HAND_DIST = 6;
+/** How far from your eyes the hand is held; closer looks bigger. */
+const HAND_DIST = 6, HAND_DIST_TALL = 5;
+/** Windows this low are phones held sideways. The same number is in phone.css. */
+export const PHONE_HEIGHT = 520;
 const RAISE = 0.3; // how far a selected card lifts out of the hand
 const BACK = 54;
 const tmp = { m: new THREE.Matrix4(), p: new THREE.Vector3(), s: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Euler() };
@@ -239,27 +242,38 @@ export class Cards {
 
   private euler(q: THREE.Quaternion, x: number, y: number, z: number) { return q.setFromEuler(tmp.e.set(x, y, z, 'YXZ')); }
 
-  private handMetrics() {
-    const cam = this.world.rest;
-    const h = 2 * HAND_DIST * Math.tan((cam.fov * Math.PI) / 360);
-    const n = this.hand.length;
-    // Leaves room for your name plate and the quick-chat column.
-    const share = Math.min(0.74, 1 - 390 / innerWidth);
-    const step = Math.min(0.66, (h * cam.aspect * share - 1) / Math.max(1, n - 1));
-    return { h, n, step, y: -h / 2 + 0.62 };
+  /** Where the cards of your hand rest, seen from the camera. */
+  private spots(): { x: number; y: number; z: number; tilt: number }[] {
+    const { view, tall } = this.world, n = this.hand.length, d = tall ? HAND_DIST_TALL : HAND_DIST;
+    const floor = -view.down * d + (tall ? (this.world.safeBottom / innerHeight) * (view.up + view.down) * d : 0);
+    // A wide window leaves room for your name plate and the quick-chat column; phones fold the chat away.
+    const low = !tall && innerHeight <= PHONE_HEIGHT;
+    const share = tall ? 0.96 : low ? 0.73 : Math.min(0.74, 1 - 390 / innerWidth);
+    const aside = low ? 0.05 * view.x * d : 0; // your plate is wider than the chat button
+    const back = tall && n > 7 ? Math.floor(n / 2) : 0; // cards in the upper row, weakest first
+    return this.hand.map((_, i) => {
+      const row = i < back ? back : n - back, u = (i < back ? i : i - back) - (row - 1) / 2;
+      const step = Math.min(tall ? 0.8 : 0.66, (2 * view.x * d * share - 1) / Math.max(1, (tall && back ? n - back : row) - 1));
+      return { x: u * step + aside, y: floor + (tall ? 0.82 + (i < back ? 0.98 : 0) : 0.62) - u * u * (tall ? 0.003 : 0.0045), z: -d + i * 0.017, tilt: -u * (tall ? 0.008 : 0.014) };
+    });
+  }
+
+  /** Height of the space your hand takes at the bottom of the window, in pixels. */
+  handHeight() {
+    const { view, tall } = this.world, d = tall ? HAND_DIST_TALL : HAND_DIST;
+    const top = tall ? 0.82 + 0.98 + 0.7 : 0.62 + 0.7;
+    return (top / ((view.up + view.down) * d)) * innerHeight + (tall ? this.world.safeBottom : 0);
   }
 
   layout() {
     const rest = this.world.rest;
-    const { step, y, n } = this.handMetrics();
+    const spots = this.spots();
     for (const it of this.items) {
       if (it.place !== 'hand') continue;
-      const i = this.hand.indexOf(it.card);
-      const u = i - (n - 1) / 2;
+      const s = spots[this.hand.indexOf(it.card)];
       const on = this.selected.has(it.card), hov = this.hover === it.card;
-      const tilt = -u * 0.014;
-      it.toPos.set(u * step, y - u * u * 0.0045 + (on ? RAISE : 0) + (hov ? 0.1 : 0), -HAND_DIST + i * 0.017).applyMatrix4(rest.matrixWorld);
-      it.toQuat.copy(rest.quaternion).multiply(this.euler(tmp.q, 0, 0, tilt));
+      it.toPos.set(s.x, s.y + (on ? RAISE : 0) + (hov ? 0.1 : 0), s.z).applyMatrix4(rest.matrixWorld);
+      it.toQuat.copy(rest.quaternion).multiply(this.euler(tmp.q, 0, 0, s.tilt));
       it.toScale = hov ? 1.04 : 1;
       const lit = !this.playable || this.playable.has(it.card);
       it.toShade = lit ? 1 : 0.3;
@@ -287,9 +301,10 @@ export class Cards {
       const age = newest - it.play;
       if (age === 0) {
         // The play to beat floats and leans towards you.
-        it.toPos.set(u * 1.12, 1.3, 0.4 + set.indexOf(it) * 0.012);
+        const big = this.world.tall ? 1.4 : 1;
+        it.toPos.set(u * 1.12 * big, 1.3, 0.4 + set.indexOf(it) * 0.012);
         this.euler(it.toQuat, -0.72, 0, -u * 0.03);
-        it.toScale = 1.4;
+        it.toScale = 1.4 * big;
         it.toShade = 1;
         it.toGlow = 0.12;
       } else {
@@ -311,14 +326,11 @@ export class Cards {
 
   /** Card under the pointer. Uses resting positions, so raised cards do not flicker. */
   pick(px: number, py: number): Card | null {
-    const { h, n, step, y } = this.handMetrics();
-    const x = (px / innerWidth - 0.5) * h * this.world.rest.aspect;
-    const v = (0.5 - py / innerHeight) * h;
-    for (let i = n - 1; i >= 0; i--) {
-      const u = i - (n - 1) / 2;
-      const cy = y - u * u * 0.0045;
-      const up = this.selected.has(this.hand[i]) ? RAISE : 0;
-      if (Math.abs(x - u * step) < 0.5 && v < cy + 0.7 + up && v > cy - 0.8) return this.hand[i];
+    const { view, tall } = this.world, d = tall ? HAND_DIST_TALL : HAND_DIST, spots = this.spots();
+    const x = (px / innerWidth - 0.5) * 2 * view.x * d, y = (view.up - (py / innerHeight) * (view.up + view.down)) * d;
+    for (let i = spots.length - 1; i >= 0; i--) {
+      const s = spots[i], up = this.selected.has(this.hand[i]) ? RAISE : 0;
+      if (Math.abs(x - s.x) < 0.5 && y < s.y + 0.7 + up && y > s.y - 0.8) return this.hand[i];
     }
     return null;
   }

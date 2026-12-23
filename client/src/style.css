@@ -21,7 +21,7 @@ h1, h2, h3, .btn, #banner, #loading b { font-family: var(--display); font-weight
 i { font-style: normal; }
 
 body:not([data-screen=loading]) #loading, body:not([data-screen=menu]) #menu, body:not([data-screen=lobby]) #lobby,
-body:not([data-screen=game]) #hud, body:is([data-screen=loading], [data-screen=menu]) #tools .leave, body:is([data-screen=loading], [data-screen=menu]) #theme-open, body:not([data-screen=game]) #invite-now { display: none; }
+body:not([data-screen=game]) #hud, body:is([data-screen=loading], [data-screen=menu]) #tools .leave, body:is([data-screen=loading], [data-screen=menu]) #theme-open, body:not([data-screen=game]) #invite-now, .solo #invite-now { display: none; }
 
 #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 18px; background: var(--page); font-size: 34px; text-align: center; }
 #loading.failed b { font: var(--text-weight) 21px/1.45 var(--text); max-width: 480px; }
@@ -38,7 +38,7 @@ h1.small { font-size: clamp(34px, 4.6vw, 66px); }
 label { display: grid; gap: 6px; color: var(--dim); }
 input { width: 100%; min-width: 0; padding: 11px 14px; background: var(--field); border: 1px solid var(--field-line); font-size: 19px; user-select: text; }
 input:focus { outline: none; border-color: var(--accent); }
-#code { text-transform: uppercase; letter-spacing: .3em; }
+#code:not(.link-field) { text-transform: uppercase; letter-spacing: .3em; }
 .row { display: flex; gap: 10px; }
 .or { text-align: center; color: var(--dim); }
 .btn { padding: 12px 24px; font-size: 16px; white-space: nowrap; background: var(--accent); color: var(--on-accent); clip-path: var(--btn-cut); transition: filter .15s, transform .08s; }

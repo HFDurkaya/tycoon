@@ -1,20 +1,26 @@
 {
   "name": "neon-tycoon",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "server": "node server/index.ts",
     "start": "vite build && node server/index.ts",
     "share": "vite build && node server/index.ts --tunnel",
+    "app": "node android/make.ts",
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "assets": "sh blender/build.sh"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/dm-serif-display": "^5.3.1",
@@ -28,6 +34,8 @@
     "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "@types/ws": "^8.18.2",

@@ -1,4 +1,2 @@
-* text=auto
-*.sh text eol=lf
-*.webp binary
-*.glb binary
+# Windows runs batch files only with its own line endings.
+*.bat text eol=crlf

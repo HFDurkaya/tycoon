@@ -1,8 +1,9 @@
-import { randomUUID, randomInt } from 'node:crypto';
-import * as E from '../shared/engine.ts';
-import { chooseBotGive, chooseBotPlay } from '../shared/bot.ts';
-import { EMOTES } from '../shared/protocol.ts';
-import type { ClientMsg, ServerMsg, StateMsg } from '../shared/protocol.ts';
+// One table: seats, clock and bots. The server runs one for each room, and the phone
+// app runs one by itself to play against bots, so nothing here may need Node.
+import * as E from './engine.ts';
+import { chooseBotGive, chooseBotPlay } from './bot.ts';
+import { EMOTES } from './protocol.ts';
+import type { ClientMsg, ServerMsg, StateMsg } from './protocol.ts';
 
 export interface Conn { send(msg: ServerMsg): void; close(): void }
 
@@ -15,7 +16,7 @@ interface Seat {
 }
 
 // SPEED > 1 shortens every delay; the tests use it.
-export const SPEED = Number(process.env.SPEED ?? 1);
+export const SPEED = Number((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.SPEED ?? 1);
 const TURN_MS = 30_000;
 const AFK_TURN_MS = 6_000;
 const EXCHANGE_MS = 40_000;
@@ -30,14 +31,16 @@ const EVENT_MS: Partial<Record<E.GameEvent['t'], number>> = {
   finish: 1000, bankrupt: 1900, clear: 650, roundEnd: 600,
 };
 
-const rand = () => randomInt(2 ** 32) / 2 ** 32;
+const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+const randomInt = (below: number) => Math.floor(rand() * below);
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 export class Room {
   seats: (Seat | null)[] = [null, null, null, null];
   game: E.Game | null = null;
   emptySince = Date.now();
   readonly code: string;
-  private timer: NodeJS.Timeout | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
   private clock: { until: number; total: number } | null = null;
 
   constructor(code: string) { this.code = code; }
@@ -68,7 +71,7 @@ export class Room {
       if (i < 0) i = this.seats.findIndex((s) => !s!.token);
       if (i < 0) i = this.seats.findIndex((s) => !s!.conn && Date.now() - s!.leftAt > SEAT_HOLD_MS);
       if (i < 0) return null;
-      this.seats[i] = { name, token: randomUUID(), conn, leftAt: 0, timeouts: 0 };
+      this.seats[i] = { name, token: newToken(), conn, leftAt: 0, timeouts: 0 };
     }
     conn.send({ t: 'joined', room: this.code, token: this.seats[i]!.token! });
     this.broadcast([]);
@@ -86,9 +89,10 @@ export class Room {
     if (!this.humansOnline) this.emptySince = Date.now();
     if (gone) this.vacate(i);
     else if (!this.game) {
-      setTimeout(() => {
+      const hold: { unref?: () => void } | number = setTimeout(() => {
         if (this.seats[i] === s && !s.conn && !this.game) { this.vacate(i); this.broadcast([]); }
-      }, LOBBY_HOLD_MS / SPEED).unref();
+      }, LOBBY_HOLD_MS / SPEED);
+      if (typeof hold === 'object') hold.unref?.(); // Node: do not keep the server alive for this
     }
     this.broadcast([]);
     this.schedule(0);

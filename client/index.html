@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
   <title>Tycoon</title>
   <meta name="theme-color" content="#0b0820">
   <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'neon';</script>
@@ -27,6 +27,7 @@
     </form>
     <div class="themes" role="group" aria-label="Theme"></div>
     <button type="button" class="link help-open">How to play</button>
+    <a id="open-app" class="btn alt" hidden>Open in the Tycoon app</a>
   </main>
 
   <main id="lobby" class="panel-screen">
@@ -48,9 +49,11 @@
       <button id="pass" class="btn alt" type="button">Pass <kbd>Space</kbd></button>
       <button id="play" class="btn" type="button">Play <kbd>Enter</kbd></button>
     </div>
+    <button id="chat" type="button" aria-expanded="false" aria-controls="emotes">Chat</button>
     <div id="emotes"></div>
   </div>
 
+  <button id="more" type="button" aria-expanded="false" aria-controls="tools">Menu</button>
   <div id="tools">
     <button id="mute" type="button"></button>
     <button id="invite-now" type="button">Invite</button>

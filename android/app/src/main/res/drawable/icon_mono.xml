@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour version, for launchers that tint icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillType="evenOdd" android:fillColor="#FFFFFF"
+        android:pathData="M41,31h26a4,4 0,0 1,4 4v38a4,4 0,0 1,-4 4h-26a4,4 0,0 1,-4 -4v-38a4,4 0,0 1,4 -4z M42.500,47.500 L44.500,61 H63.500 L65.500,47.500 L60,54 L54,43.500 L48,54 Z M44.500,63.500 V67 H63.500 V63.500 Z" />
+</vector>

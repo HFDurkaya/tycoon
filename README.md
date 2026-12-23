@@ -1,7 +1,7 @@
 # Tycoon
 
 The Tycoon card game (Daifugō) from Persona 5 Royal, in 3D, for up to four
-friends in the browser. Bots fill empty seats and cover for anyone who drops out.
+friends, in the browser or as an Android app. Bots fill empty seats and cover for anyone who drops out.
 
 It comes in five themes: **Neon** (the default), **Dunes**, **Heist**, **Casino**
 and **Pastel**. Pick one on the start page, or with the Theme button during a game.
@@ -14,6 +14,8 @@ It changes only your own screen, and the browser remembers it.
 | ![Neon theme](docs/neon.webp) | ![Dunes theme](docs/dunes.webp) |
 | **Heist** | **Casino** |
 | ![Heist theme](docs/heist.webp) | ![Casino theme](docs/casino.webp) |
+
+![The game on phones, in four of the themes](docs/phone.webp)
 
 ## Get it
 
@@ -30,11 +32,10 @@ You need [Node.js](https://nodejs.org/en/download) 22.18 or newer, and git.
 Open http://localhost:8080, press **Create a room** and then **Start with 3 bots**.
 Ctrl+C in the terminal stops the game.
 
-It is made for computers: there is no phone layout.
-
 ## Play with friends
 
-One of you serves the game. The others only need a browser.
+One of you serves the game. The others only need a browser, on a computer or a phone,
+or the Android app below.
 
 1. Install [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/),
    which makes the public link. It is free and needs no account.
@@ -71,19 +72,42 @@ for the other computers. Your firewall may ask whether to allow it.
 
 This also works with `npm run share`. In PowerShell: `$env:PORT="8081"; npm start`.
 
+## The Android app
+
+The app plays against bots without any connection, and joins friends through the same
+invite link as the browser: tap the link and then **Open in the Tycoon app**, or paste the
+link into the app. One computer still has to serve the game. It needs Android 8 or newer,
+with an up-to-date Android System WebView (version 111 or newer).
+
+To build it you need Node.js 24 or newer, a [Java 21 JDK](https://adoptium.net/temurin/releases/?version=21)
+and the [Android SDK](https://developer.android.com/studio), which Android Studio installs. Then:
+
+    npm run app
+
+This makes `tycoon.apk`. Send that file to an Android phone and open it there. Android asks
+to allow installing apps from that source first.
+
+- Before sending out an update, raise `version` in `package.json`.
+- The file is signed with the building computer's own key (`~/.android/debug.keystore`). Updates
+  only install over an app signed with the same key, so keep a copy of it. Google Play needs a
+  separate key.
+- An iPhone app could be made from the same code with Capacitor, on a Mac. That is untested.
+
 ## Work on it
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Rules, bots, server, share link, card layout and theme tests |
 | `npm run check` | Type check |
+| `npm run app` | Build the Android app |
 | `npm run server` and `npm run dev` | Server, and a client that reloads as you edit |
 | `npm run assets` | Rebuild every theme's cards, table, backdrop and characters (needs Blender, and Python with Pillow and NumPy) |
 | `npm run assets -- dunes` | The same for one theme |
 
-- `shared/`: the rules (`engine.ts`), the bots and the message types
-- `server/`: rooms, timers, reconnecting, the share link
-- `client/`: the page and the 3D scene
+- `shared/`: the rules (`engine.ts`), the bots, a room with its timers (`room.ts`) and the message types
+- `server/`: the web server, connections and the share link
+- `client/`: the page and the 3D scene. `phone.css` has the phone layout, `app.ts` what only the app has
+- `android/`: the project around the page that makes it an app
 - `client/src/themes/`: colours, shaders, scenery, sounds and page styles, one file per theme
 - `blender/`: the scripts that make what is in `client/assets`, with one file per theme
 
@@ -92,7 +116,7 @@ To add a theme, copy a theme's files in the last two folders, add it to
 theme in that list is the default. `npm test` tells you what is still missing.
 
 House rules live at the top of `shared/engine.ts` (points, number of rounds) and
-`server/room.ts` (turn time).
+`shared/room.ts` (turn time).
 
 ## License
 

@@ -26,7 +26,7 @@
 [data-theme=heist] .btn { font-size: 19px; text-transform: uppercase; letter-spacing: .02em; transition: transform .08s, background .1s; }
 [data-theme=heist] .btn.big { font-size: 23px; }
 [data-theme=heist] .btn:hover:not(:disabled) { filter: none; background: #fbf7ef; color: #0c0b0f; transform: rotate(-1.5deg) scale(1.03); }
-[data-theme=heist] :is(#tools button, #round, #rebel, #hint, .plate, #emotes button) { clip-path: polygon(3px 0, 100% 2px, calc(100% - 4px) 100%, 0 calc(100% - 2px)); }
+[data-theme=heist] :is(#tools button, #more, #chat, #round, #rebel, #hint, .plate, #emotes button) { clip-path: polygon(3px 0, 100% 2px, calc(100% - 4px) 100%, 0 calc(100% - 2px)); }
 [data-theme=heist] #tools button:hover { background: #d4101f; }
 [data-theme=heist] .link { padding: 1px 12px 3px; background: #0c0b0f; }
 [data-theme=heist] #hint { background: #fbf7ef; color: #0c0b0f; font-size: 21px; }

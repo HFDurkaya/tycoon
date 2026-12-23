@@ -1,0 +1,105 @@
+/* Phones and small tablets. Loaded last; `html[data-theme]` outranks what the themes set.
+   Sideways: windows up to 520px high (PHONE_HEIGHT in cards.ts). Upright: narrower than 4:5 (World.tall). */
+:root { --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px); }
+html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#gl { touch-action: none; }
+button, a { touch-action: manipulation; }
+#more, #chat { display: none; }
+a.btn { display: block; text-align: center; text-decoration: none; }
+#open-app { width: min(430px, 92vw); }
+#open-app[hidden] { display: none; }
+.touch kbd { display: none; }
+
+@media (max-aspect-ratio: 4/5), (max-height: 520px) {
+  /* The tools and the quick chat fold away behind two buttons. */
+  html[data-theme] :is(#more, #chat) { position: fixed; padding: 10px 16px; min-height: 42px; background: var(--bar); color: var(--ink); font-size: 15px; }
+  html[data-theme] body[data-screen=game] #more { display: block; top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+  html[data-theme] body[data-screen=game] #chat { display: block; right: calc(12px + var(--safe-right)); }
+  html[data-theme] #tools { top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); z-index: 2; }
+  html[data-theme] #tools button { min-height: 42px; }
+  html[data-theme] body[data-screen=game] #tools { display: none; top: calc(58px + var(--safe-top)); flex-direction: column; }
+  html[data-theme] body[data-screen=game].tools-open #tools { display: flex; }
+  html[data-theme] body[data-screen=game] #tools button { padding: 10px 20px; min-height: 46px; background: var(--solid); color: var(--ink); font-size: 16px; text-align: right; }
+  html[data-theme] #emotes { display: none; z-index: 2; opacity: 1; right: calc(12px + var(--safe-right)); gap: 6px; }
+  html[data-theme] body.chat-open #emotes { display: grid; }
+  html[data-theme] #emotes button { padding: 10px 18px; min-height: 44px; background: var(--solid); font-size: 15px; }
+  html[data-theme] #top-left { top: calc(10px + var(--safe-top)); left: calc(12px + var(--safe-left)); gap: 6px; }
+  html[data-theme] :is(#round, #rebel) { padding: 6px 12px; font-size: 14px; }
+
+  html[data-theme] .plate { min-width: 104px; max-width: 150px; padding: 5px 10px 7px; }
+  html[data-theme] .plate .n { gap: 8px; font-size: 15px; }
+  html[data-theme] .plate .n span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-theme] .plate .s { gap: 8px; font-size: 12.5px; }
+  html[data-theme] .plate .say { padding: 4px 12px; font-size: 14px; }
+  html[data-theme] .plate .clock { left: 0; right: 0; }
+  html[data-theme] #hint { max-width: 94vw; padding: 5px 14px; font-size: 15px; white-space: normal; text-align: center; width: max-content; }
+  html[data-theme] #toast { width: max-content; max-width: 92vw; top: calc(58px + var(--safe-top)); padding: 9px 18px; font-size: 15px; text-align: center; z-index: 3; }
+  html[data-theme] #banner div { max-width: 100vw; padding-left: 1em; padding-right: 1em; font-size: clamp(28px, 7vmin, 60px); }
+  html[data-theme] #banner small { font-size: 16px; }
+  html[data-theme] dialog { padding: 20px 20px calc(20px + var(--safe-bottom)); max-height: 90dvh; }
+  html[data-theme] #scores h2 { font-size: 24px; }
+  html[data-theme] .link { padding: 8px 14px; }
+  html[data-theme] #menu .panel, html[data-theme] #lobby .panel, html[data-theme] #scores .panel { padding: 18px 20px; gap: 11px; }
+}
+
+/* ---- upright ---- */
+@media (max-aspect-ratio: 4/5) {
+  html[data-theme] .panel-screen { gap: 18px; align-content: safe center; justify-content: safe center; padding: calc(60px + var(--safe-top)) 0 calc(12px + var(--safe-bottom)); }
+  html[data-theme] body[data-screen=menu] #tools .help-open { display: none; }
+  html[data-theme] #menu h1 { flex-wrap: wrap; justify-content: center; font-size: clamp(36px, 12.5vw, 92px); }
+  html[data-theme] #chat { bottom: calc(var(--hand) + 26px); }
+  html[data-theme] #emotes { bottom: calc(var(--hand) + 76px); }
+  html[data-theme] #actions { bottom: calc(var(--hand) + 86px); }
+  html[data-theme] #actions .btn { min-width: min(168px, 42vw); min-height: 52px; font-size: 17px; }
+  html[data-theme] #hint { bottom: calc(var(--hand) + 148px); }
+  html[data-theme] td { padding: 9px 8px; font-size: 16px; }
+  html[data-theme] td:first-child { width: 5.2em; }
+  html[data-theme] td:last-child { width: 2.6em; font-size: 17px; }
+  html[data-theme] dialog .themes { grid-template-columns: repeat(3, 1fr); }
+  html[data-theme] #menu .themes { gap: 8px; }
+  html[data-theme] #menu .theme { font-size: 13px; }
+  html[data-theme] #menu .theme img { display: block; }
+}
+
+/* small phones, upright */
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  html[data-theme] .panel-screen { gap: 12px; }
+  html[data-theme] #menu h1 { font-size: 31px; }
+  html[data-theme] #menu .theme img { display: none; }
+  html[data-theme] :is(#menu, #lobby) .btn.big { padding: 12px; }
+}
+
+/* ---- sideways ---- */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  html[data-theme] body[data-screen=menu] #menu {
+    display: grid; grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) minmax(0, 360px); gap: 12px 28px;
+    padding: 8px calc(20px + var(--safe-right)) 8px calc(20px + var(--safe-left)); justify-items: center;
+  }
+  html[data-theme] #menu h1 { grid-area: 2 / 1; flex-wrap: wrap; justify-content: center; font-size: clamp(30px, 6.4vw, 64px); }
+  html[data-theme] #menu .panel { grid-area: 1 / 2 / -1 / 3; align-self: center; width: 100%; padding: 14px 18px; gap: 9px; }
+  html[data-theme] #menu .themes { grid-area: 3 / 1; width: 100%; max-width: 440px; gap: 8px; }
+  html[data-theme] #menu .theme { font-size: 13px; }
+  html[data-theme] #menu .help-open { grid-area: 4 / 1; }
+  html[data-theme] #open-app { grid-area: 5 / 1; width: auto; align-self: start; }
+  html[data-theme] body[data-screen=menu] #tools { right: auto; left: calc(12px + var(--safe-left)); }
+  html[data-theme] body[data-screen=menu] #tools .help-open { display: none; }
+  html[data-theme] :is(#menu, #lobby) .btn.big { padding: 11px; font-size: 16px; }
+  html[data-theme] :is(#menu, #lobby) input { padding: 8px 12px; font-size: 16px; }
+  html[data-theme] #lobby { gap: 10px; }
+  html[data-theme] #lobby h1 { font-size: 30px; }
+  html[data-theme] #lobby .leave { display: none; }
+  html[data-theme] #lobby .panel { grid-template-columns: 1fr 1fr; column-gap: 20px; align-content: center; width: min(760px, 92vw); }
+  html[data-theme] #lobby-seats { grid-row: 1 / 4; }
+  html[data-theme] #lobby-seats li { padding: 7px 12px; font-size: 16px; }
+  html[data-theme] #chat { bottom: calc(12px + var(--safe-bottom)); }
+  html[data-theme] #emotes { bottom: calc(62px + var(--safe-bottom)); grid-template-columns: 1fr 1fr; }
+  html[data-theme] #actions { left: auto; translate: 0; right: calc(12px + var(--safe-right)); bottom: calc(var(--hand) + 22px); flex-direction: column; gap: 8px; }
+  html[data-theme] #actions .btn { min-width: 124px; min-height: 46px; padding: 8px 18px; }
+  html[data-theme] #hint { bottom: calc(var(--hand) + 30px); }
+  html[data-theme] #banner { top: 26%; }
+  html[data-theme] #scores .panel { width: min(560px, 80vw); padding: 12px 20px; gap: 7px; }
+  html[data-theme] #scores h2 { font-size: 20px; }
+  html[data-theme] td { padding: 5px 10px; font-size: 16px; }
+  html[data-theme] td:last-child { font-size: 16px; }
+  html[data-theme] #scores .btn.big { padding: 9px; font-size: 16px; }
+}

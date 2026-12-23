@@ -7,6 +7,7 @@ import * as E from '../shared/engine.ts';
 import { chooseBotGive, chooseBotPlay } from '../shared/bot.ts';
 import { Cards } from '../client/src/cards.ts';
 import { neon } from '../client/src/themes/neon.ts';
+import { framing } from '../client/src/framing.ts';
 import type { World } from '../client/src/world.ts';
 
 Object.assign(globalThis, { innerWidth: 1600, innerHeight: 900 });
@@ -21,7 +22,7 @@ function makeCards() {
   rest.position.set(0, 7, 11.6);
   rest.lookAt(0, 0.1, -0.6);
   rest.updateMatrixWorld();
-  return new Cards({ rest, scene: new THREE.Scene(), cardGeometry: new THREE.BoxGeometry(), cardAtlas: new THREE.Texture(), theme: neon } as unknown as World);
+  return new Cards({ rest, safeTop: 0, safeBottom: 0, ...framing(innerWidth, innerHeight), scene: new THREE.Scene(), cardGeometry: new THREE.BoxGeometry(), cardAtlas: new THREE.Texture(), theme: neon } as unknown as World);
 }
 
 function check(cards: Cards, g: E.Game, you: number, label: string) {
@@ -112,4 +113,25 @@ test('clicking finds the card under the pointer, topmost first', () => {
   }
   assert.equal(seen.size, 14, 'every card can be reached');
   assert.equal(cards.pick(800, 300), null);
+});
+
+test('on phones every card shows enough of itself to tap', () => {
+  const desktop = { innerWidth, innerHeight };
+  const deck = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 51, 52, 53];
+  try {
+    for (const [w, h] of [[360, 640], [390, 844], [412, 915], [768, 1024], [640, 360], [844, 390], [915, 412]]) {
+      Object.assign(globalThis, { innerWidth: w, innerHeight: h });
+      for (const n of [1, 5, 7, 8, 13, 14]) {
+        const cards = makeCards(), hand = deck.slice(0, n), area = new Map<number, number>();
+        cards.sync(hand, [n, 13, 13, 13], []);
+        for (let y = 2; y < h; y += 4) for (let x = 2; x < w; x += 4) {
+          const c = cards.pick(x, y);
+          if (c !== null) area.set(c, (area.get(c) ?? 0) + 16);
+        }
+        // Google and Apple ask for about 44 by 44 pixels. Cards are narrower than that but much taller.
+        for (const c of hand) assert.ok((area.get(c) ?? 0) >= 1900, `${w}x${h}, ${n} cards: card ${hand.indexOf(c)} has ${area.get(c) ?? 0} square pixels`);
+        assert.ok(cards.handHeight() < h * 0.45, `${w}x${h}: the hand leaves room for the table`);
+      }
+    }
+  } finally { Object.assign(globalThis, desktop); }
 });

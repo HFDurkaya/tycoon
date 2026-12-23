@@ -12,6 +12,9 @@ export function setMuted(m: boolean) {
   if (ctx) out.gain.value = m ? 0 : VOLUME;
 }
 
+/** Silence while the app is in the background. */
+export function hush(on: boolean) { if (ctx) void (on ? ctx.suspend() : ctx.resume()); }
+
 /** Browsers only allow audio after a click or key press. */
 export function unlock() {
   if (ctx) { void ctx.resume(); return; }

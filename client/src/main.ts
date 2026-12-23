@@ -1,12 +1,14 @@
 import './style.css';
 import { World } from './world.ts';
-import { Cards } from './cards.ts';
+import { Cards, PHONE_HEIGHT } from './cards.ts';
 import { Net } from './net.ts';
 import { asset } from './assets.ts';
 import * as audio from './audio.ts';
 import { sfx } from './audio.ts';
 import { savedTheme, THEMES } from './themes/index.ts';
 import type { Theme } from './themes/theme.ts';
+import './phone.css';
+import { parseInvite } from '../../shared/invite.ts';
 import { EMOTES } from '../../shared/protocol.ts';
 import type { ServerMsg, StateMsg } from '../../shared/protocol.ts';
 import { isJoker, legalPlays, POINTS, RANK_LABELS, rankOf, suitOf, TITLES, whyIllegal } from '../../shared/engine.ts';
@@ -23,6 +25,11 @@ function loadFailed(msg: string) {
 }
 
 const net = new Net();
+/** The phone app, made by `vite build --mode app`: it brings its own files and has no server of its own. */
+const inApp = import.meta.env.MODE === 'app';
+/** Fingers instead of a mouse: nothing hovers, and a focused field covers half the screen with a keyboard. */
+const touch = inApp || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad/.test(navigator.userAgent)); // some phones claim to have a mouse
+document.documentElement.classList.toggle('touch', touch);
 const world = (() => {
   try { return new World($<HTMLCanvasElement>('#gl')); }
   catch (e) {
@@ -86,12 +93,19 @@ function say(seat: number, text: string) {
 }
 
 function placePlates() {
-  for (const r of [1, 2, 3]) {
-    const a = world.plateAnchor(r), w = plates[r].p.offsetWidth || 158;
+  let floor = 58 + world.safeTop;
+  for (const r of [2, 1, 3]) {
+    const a = world.plateAnchor(r), w = plates[r].p.offsetWidth || 158, h = plates[r].p.offsetHeight;
     const x = Math.max(12, Math.min(innerWidth - w - 12, a.x - w / 2));
-    plates[r].p.style.transform = `translate(${x}px, ${Math.max(58, a.y - 26)}px)`;
+    // Upright there is no room beside the far player, so that plate goes above.
+    const above = world.tall && r === 2, y = above ? Math.max(52 + world.safeTop, a.y - h - 8) : Math.max(floor, a.y - 26);
+    if (above) floor = y + h + 3;
+    plates[r].p.style.transform = `translate(${above ? (innerWidth - w) / 2 : x}px, ${y}px)`;
   }
-  plates[0].p.style.transform = `translate(18px, ${innerHeight - 18 - plates[0].p.offsetHeight}px)`;
+  const hand = cards.handHeight(), mine = plates[0].p.offsetHeight;
+  document.documentElement.style.setProperty('--hand', `${Math.round(hand)}px`);
+  // Upright, your cards take the full width, so your plate sits above them.
+  plates[0].p.style.transform = world.tall ? `translate(12px, ${innerHeight - hand - 26 - mine}px)` : `translate(${innerHeight <= PHONE_HEIGHT ? 12 : 18}px, ${innerHeight - 18 - mine}px)`;
 }
 
 // ---- drawing the state ----------------------------------------------------
@@ -132,10 +146,9 @@ function refreshHand() {
 }
 const whyIllegalAlone = (c: Card) => view!.pile?.cards.length === 1 && !!whyIllegal([c], view!.pile, view!.revolution);
 
-function draw() {
-  const v = view!;
+/** The four players: their figures and name plates. */
+function drawSeats(v: StateMsg) {
   const inGame = v.phase !== 'lobby';
-  screen(inGame ? 'game' : 'lobby');
   v.seats.forEach((s, seat) => {
     const r = rel(seat), active = v.phase === 'play' && v.turn === seat;
     world.seatFigure(seat, r, { visible: !!s, active, broken: v.bankrupt === seat, dim: inGame && !!s && (s.passed || s.place !== null) });
@@ -149,6 +162,15 @@ function draw() {
     p.title.textContent = v.bankrupt === seat ? 'Bankrupt' : s.place !== null ? TITLES[s.place] : s.prevPlace !== null ? TITLES[s.prevPlace] : s.bot ? 'Bot' : '';
     p.info.textContent = !s.online ? 'Offline, bot playing' : s.owes ? 'Choosing' : s.place !== null ? 'Out' : s.passed ? 'Passed' : `${s.count} card${s.count === 1 ? '' : 's'}`;
   });
+  placePlates();
+}
+
+function draw() {
+  const v = view!;
+  const inGame = v.phase !== 'lobby';
+  document.body.classList.toggle('solo', net.practising);
+  screen(inGame ? 'game' : 'lobby');
+  drawSeats(v);
   world.setTurn(v.phase === 'play' ? v.turn : null);
   world.setRevolution(v.revolution);
   document.body.classList.toggle('rebel', v.revolution);
@@ -156,7 +178,6 @@ function draw() {
   if (!inGame) drawLobby();
   drawScores();
   refreshHand();
-  placePlates();
 }
 
 let invite: { tunnel: string; url: string | null } = { tunnel: 'off', url: null };
@@ -171,7 +192,7 @@ async function pollInvite() {
 }
 
 function inviteLink() {
-  const base = invite.url ?? location.origin;
+  const base = invite.url ?? net.server;
   const local = /^https?:\/\/(localhost|127\.)/.test(base);
   return { url: `${base}/?room=${view!.room}`, local, waiting: local && (invite.tunnel === 'starting' || invite.tunnel === 'late') };
 }
@@ -247,6 +268,7 @@ async function show(e: GameEvent, next: StateMsg, quick: boolean) {
     case 'deal':
       $('#scores').classList.remove('on');
       screen('game');
+      drawSeats({ ...next, turn: -1 }); // new players, or ones who left the last game's table
       $('#round').textContent = `Round ${e.round} of 3`;
       cards.gatherDeck();
       world.setRevolution(false);
@@ -461,7 +483,7 @@ function pass() {
 
 const canvas = $('#gl');
 addEventListener('pointermove', (e) => {
-  if (!cards || !view || view.phase === 'lobby') return;
+  if (!cards || !view || view.phase === 'lobby' || e.pointerType === 'touch') return;
   const h = e.target === canvas ? cards.pick(e.clientX, e.clientY) : null;
   if (h === cards.hover) return;
   cards.hover = h;
@@ -488,6 +510,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') { cards.selected.clear(); refreshHand(); }
 });
 addEventListener('pointerdown', audio.unlock);
+addEventListener('pointerup', audio.unlock); // the first touch only counts once the finger lifts
 addEventListener('keydown', audio.unlock);
 
 const drawMute = () => { $('#mute').textContent = audio.muted ? 'Sound off' : 'Sound on'; };
@@ -514,13 +537,91 @@ EMOTES.forEach((t, i) => {
 const nameInput = $<HTMLInputElement>('#name'), codeInput = $<HTMLInputElement>('#code');
 nameInput.value = localStorage.getItem('name') ?? '';
 const myName = () => { const n = nameInput.value.trim() || 'PLAYER'; localStorage.setItem('name', n); $('#menu-error').textContent = ''; return n; };
-$('#create').onclick = () => net.create(myName());
+$('#create').onclick = () => (inApp ? net.practice(myName()) : net.create(myName()));
 $('#join-form').onsubmit = (e) => {
   e.preventDefault();
+  if (inApp) return joinByLink();
   const code = codeInput.value.trim().toUpperCase();
   if (code.length === 5) net.join(code, myName());
   else $('#menu-error').textContent = 'Room codes have 5 letters.';
 };
+
+// ---- phones ---------------------------------------------------------------
+
+/** Buttons that unfold the tools and the quick chat on small screens. Any tap outside folds them again. */
+for (const [button, open] of [['#more', 'tools-open'], ['#chat', 'chat-open']]) {
+  const b = $(button);
+  addEventListener('click', (e) => {
+    const on = b.contains(e.target as Node) && !document.body.classList.contains(open);
+    document.body.classList.toggle(open, on);
+    b.ariaExpanded = `${on}`;
+  });
+}
+
+/** Phones switch the screen off while you wait for the others, so ask them not to during a game. */
+let awake: WakeLockSentinel | null = null;
+async function keepAwake() {
+  const wanted = document.body.dataset.screen !== 'menu' && !document.hidden;
+  if (!wanted) { void awake?.release(); awake = null; }
+  else if (!awake || awake.released) awake = await navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+}
+if (touch) {
+  new MutationObserver(keepAwake).observe(document.body, { attributeFilter: ['data-screen'] });
+  document.addEventListener('visibilitychange', keepAwake);
+}
+
+/** Android browsers can hand the invite over to the app. */
+if (!inApp && /Android/.test(navigator.userAgent)) {
+  const a = $<HTMLAnchorElement>('#open-app');
+  const here = location.href.split('#')[0];
+  a.href = `intent://join?link=${encodeURIComponent(here)}#Intent;scheme=tycoon;package=io.github.hfdurkaya.tycoon;S.browser_fallback_url=${encodeURIComponent(`${here}#no-app`)};end`;
+  a.hidden = false;
+  const missing = () => { if (location.hash === '#no-app') toast('The app is not on this phone. You can play right here.', 4000); };
+  addEventListener('hashchange', missing);
+  missing();
+}
+
+/** In the app: play here against bots, or join the server an invite link names. */
+function joinByLink() {
+  const name = myName(), found = parseInvite(codeInput.value);
+  if (!found) { $('#menu-error').textContent = 'Paste the invite link a friend sent you.'; return; }
+  net.server = found.server;
+  codeInput.value = found.room ? `${found.server}/?room=${found.room}` : found.server;
+  localStorage.setItem('invite', codeInput.value);
+  if (found.room) net.join(found.room, name);
+  else net.create(name); // the bare address of a game: open a room there
+}
+
+async function startApp() {
+  const { onBack, onLink } = await import('./app.ts');
+  await onLink((link) => {
+    const to = parseInvite(link);
+    if (net.practising) { net.leave(); toMenu(); }
+    if (view && to?.server === net.server && to.room === view.room) return; // already there
+    if (view) return toast('Leave this game first, then open the link again.', 4000);
+    codeInput.value = link;
+    if (nameInput.value) joinByLink(); else nameInput.focus();
+  });
+  onBack(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+    if (dialog) { dialog.close(); return true; }
+    if (!document.body.matches('.tools-open, .chat-open')) return false;
+    document.body.classList.remove('tools-open', 'chat-open');
+    return true;
+  });
+}
+if (inApp) {
+  $('#create').textContent = 'Play against bots';
+  $('#join-form .or').textContent = 'or join your friends';
+  codeInput.maxLength = 2000;
+  codeInput.placeholder = 'Paste the invite link';
+  codeInput.ariaLabel = 'Invite link';
+  codeInput.inputMode = 'url';
+  codeInput.classList.add('link-field');
+  codeInput.value = localStorage.getItem('invite') ?? '';
+  net.unreachable = 'Cannot reach that game. Its link changes at every start, so ask for the newest one.';
+  document.addEventListener('visibilitychange', () => { net.pause(document.hidden); audio.hush(document.hidden); });
+}
 
 // ---- start ----------------------------------------------------------------
 
@@ -547,12 +648,13 @@ world.prepare(theme, (f) => { $('#bar').style.transform = `scaleX(${f})`; }).the
   toMenu();
   requestAnimationFrame((t) => { last = t; frame(t); });
   const room = startRoom?.toUpperCase();
-  if (room) {
+  if (room && !inApp) {
     codeInput.value = room;
     // A reload during a game goes straight back to the same seat.
     if (sessionStorage.getItem(`seat:${room}`)) net.join(room, myName());
   }
-  (nameInput.value && room ? $('#join') : nameInput).focus();
-  void pollInvite();
+  if (!touch) (nameInput.value && room ? $('#join') : nameInput).focus();
+  if (inApp) void startApp();
+  else void pollInvite();
 }).catch((e) => { console.error(e); loadFailed('Could not load the game. Please reload the page.'); });
 const startRoom = new URLSearchParams(location.search).get('room');

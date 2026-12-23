@@ -5,10 +5,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from 'postprocessing';
 import { asset } from './assets.ts';
 import { SEAT_DIR } from './cards.ts';
+import { FOV, framing } from './framing.ts';
 import type { Stage, Theme } from './themes/theme.ts';
 
 const CHARACTERS = ['jack', 'queen', 'king', 'joker'];
-const FOV = 46;
 const CAM_POS = new THREE.Vector3(0, 7, 11.6);
 const CAM_TARGET = new THREE.Vector3(0, 0.1, -0.6);
 const SEAT_DIST = 7.6;
@@ -46,6 +46,11 @@ export class World {
   /** Camera pose without the mouse sway; the hand is laid out against this. */
   rest = new THREE.PerspectiveCamera(FOV, 1, 0.5, 600);
   onResize: () => void = () => {};
+  tall = false;
+  view = { x: 1, up: 1, down: 1 };
+  /** Pixels at the edges that belong to the phone: its camera, its own bar. */
+  safeTop = 0;
+  safeBottom = 0;
 
   private set!: Set;
   private composer: EffectComposer;
@@ -80,7 +85,7 @@ export class World {
     finish.dithering = true; // keeps smooth skies free of bands
     this.composer.addPass(finish);
     addEventListener('resize', () => this.resize());
-    addEventListener('pointermove', (e) => this.pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1));
+    addEventListener('pointermove', (e) => e.pointerType !== 'touch' && this.pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1));
     this.resize();
   }
 
@@ -304,7 +309,7 @@ export class World {
   /** Screen position (CSS px) of the name plate for a relative seat. */
   plateAnchor(rel: number): { x: number; y: number } {
     // The far player's plate goes beside the head: there is no room above it.
-    const p = SEAT_DIR[rel].clone().multiplyScalar(SEAT_DIST).add(rel === 2 ? new THREE.Vector3(3.1, 2.7, 0) : new THREE.Vector3(0, 4.3, 0)).project(this.rest);
+    const p = SEAT_DIR[rel].clone().multiplyScalar(SEAT_DIST).add(rel === 2 ? this.tall ? new THREE.Vector3(0, 5.4, 0) : new THREE.Vector3(3.1, 2.7, 0) : new THREE.Vector3(0, 4.3, 0)).project(this.rest);
     return { x: ((p.x + 1) / 2) * innerWidth, y: ((1 - p.y) / 2) * innerHeight };
   }
 
@@ -316,10 +321,16 @@ export class World {
 
   private resize() {
     const aspect = innerWidth / innerHeight;
+    Object.assign(this, framing(innerWidth, innerHeight));
+    const { up, down } = this.view, y = (up + down) / 2, lower = (down - up) / 2;
+    const page = getComputedStyle(document.documentElement);
+    this.safeTop = parseFloat(page.getPropertyValue('--safe-top')) || 0;
+    this.safeBottom = parseFloat(page.getPropertyValue('--safe-bottom')) || 0;
     for (const c of [this.camera, this.rest]) {
       c.aspect = aspect;
-      // Narrow windows widen the lens so the side players stay in view.
-      c.fov = aspect >= 1.6 ? FOV : 2 * Math.atan((Math.tan((FOV * Math.PI) / 360) * 1.6) / aspect) * (180 / Math.PI);
+      c.fov = 2 * Math.atan(y) * (180 / Math.PI);
+      if (lower) c.setViewOffset(innerWidth, innerHeight, 0, (lower / (2 * y)) * innerHeight, innerWidth, innerHeight);
+      else c.clearViewOffset();
       c.position.copy(CAM_POS);
       c.lookAt(CAM_TARGET);
       c.updateProjectionMatrix();
