@@ -93,3 +93,7 @@ theme in that list is the default. `npm test` tells you what is still missing.
 
 House rules live at the top of `shared/engine.ts` (points, number of rounds) and
 `server/room.ts` (turn time).
+
+## License
+
+[MIT](LICENSE)
