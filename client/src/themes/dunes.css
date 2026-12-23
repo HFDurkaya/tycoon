@@ -1,0 +1,23 @@
+[data-theme=dunes] {
+  --page: #1c0f08; --ink: #f8e8cb; --dim: #cdb088; --accent: #f0a63c; --on-accent: #241206; --hot: #e07a35; --hover: #8a4a1c; --alarm: #b8260f;
+  --panel: #1f110ae8; --solid: #1f110a; --line: #8a5e34; --bar: #1f110acf; --field: #120904; --field-line: #6e4a28;
+  --soft: #4b2d17; --off: #33200f; --on-off: #a0805a; --row: #2c190d; --row-line: #5b3c20; --row-me: #412612;
+  --scrim: linear-gradient(#1c0f0826, #1c0f0899 60%, #1c0f08d9); --veil: #1c0f08a0;
+  --display: Syncopate, sans-serif; --display-weight: 700; --text: Jost, sans-serif; --text-weight: 500; --on-seat: #1c0f08;
+  --panel-cut: none; --btn-cut: none; --banner-cut: none;
+}
+[data-theme=dunes] h1 { flex-direction: column; align-items: center; gap: .16em; transform: none; font-size: clamp(40px, 6.6vw, 100px); }
+[data-theme=dunes] h1 span:first-child { color: #fff1d3; -webkit-text-stroke: 0; filter: none; font-weight: 400; letter-spacing: .34em; margin-right: -.34em; text-shadow: 0 0 34px #ff9a3caa, 0 2px 14px #1c0f08; }
+[data-theme=dunes] h1 span:last-child { color: var(--accent); font-size: .36em; letter-spacing: 1.05em; margin-right: -1.05em; text-shadow: 0 1px 10px #1c0f08; }
+[data-theme=dunes] h1.small { font-size: clamp(26px, 3.4vw, 48px); }
+[data-theme=dunes] h1.small span:last-child { font-size: 1em; letter-spacing: .3em; margin-right: -.3em; }
+[data-theme=dunes] .panel { outline: 1px solid #8a5e3466; outline-offset: -8px; }
+[data-theme=dunes] .btn { font-size: 13px; letter-spacing: .04em; }
+[data-theme=dunes] .btn.big { font-size: 15px; }
+[data-theme=dunes] #banner div { padding: 16px 0 18px; width: 100%; font-size: clamp(26px, 4.4vw, 66px); letter-spacing: .22em; text-indent: .22em; animation-name: mirage;
+  background: linear-gradient(90deg, transparent, var(--c, var(--hot)) 24% 76%, transparent); }
+[data-theme=dunes] #banner small { letter-spacing: .08em; text-indent: .08em; }
+[data-theme=dunes] .plate .say { font-size: 13px; }
+[data-theme=dunes] td:last-child { font-size: 17px; }
+[data-theme=dunes] #loading { font-size: 26px; letter-spacing: .3em; }
+@keyframes mirage { 0% { opacity: 0; transform: scaleY(.2); letter-spacing: .9em; } 16% { opacity: 1; transform: none; letter-spacing: .22em; } 84% { opacity: 1; transform: none; letter-spacing: .25em; } 100% { opacity: 0; letter-spacing: .5em; } }

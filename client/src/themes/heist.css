@@ -1,0 +1,50 @@
+[data-theme=heist] {
+  --page: #0c0b0f; --ink: #fbf7ef; --dim: #c9c2b8; --accent: #d4101f; --on-accent: #ffffff; --hot: #d4101f; --hover: #d4101f; --alarm: #d4101f;
+  --panel: #0c0b0f; --solid: #0c0b0f; --line: #fbf7ef; --bar: #0c0b0f; --field: #fbf7ef; --field-line: #fbf7ef;
+  --soft: #3a363d; --off: #2b282e; --on-off: #97918b; --row: #1d1b20; --row-line: #4c474f; --row-me: #45090f;
+  --scrim: linear-gradient(#0c0b0f00, #0c0b0f66); --veil: #0c0b0f99;
+  --display: Anton, sans-serif; --display-weight: 400; --text: 'Barlow Condensed', sans-serif; --text-weight: 600; --on-seat: #0c0b0f;
+  --panel-cut: polygon(0 10px, 38% 0, 100% 14px, calc(100% - 12px) 100%, 60% calc(100% - 8px), 10px calc(100% - 2px));
+  --btn-cut: polygon(6px 4px, 100% 0, calc(100% - 9px) 100%, 0 calc(100% - 5px));
+  --banner-cut: polygon(0 16%, 5% 0, 48% 9%, 96% 0, 100% 22%, 97% 88%, 60% 100%, 30% 90%, 3% 100%);
+}
+[data-theme=heist] :is(html, body) { font-size: 19px; }
+/* Letters cut out of newspapers. */
+[data-theme=heist] h1 { gap: .3em; transform: rotate(-3deg); font-size: clamp(38px, 6.3vw, 96px); }
+[data-theme=heist] h1 span:nth-child(n) { display: flex; gap: .05em; color: inherit; -webkit-text-stroke: 0; filter: drop-shadow(3px 5px 0 #0c0b0f); text-shadow: none; }
+[data-theme=heist] h1 i { padding: .07em .13em .1em; line-height: 1; background: #fbf7ef; color: #0c0b0f; clip-path: polygon(4% 0, 100% 5%, 95% 100%, 0 96%); transform: rotate(-3deg); }
+[data-theme=heist] h1 i:nth-child(2n) { background: #0c0b0f; color: #fbf7ef; transform: translateY(.07em) rotate(4deg); clip-path: polygon(0 6%, 96% 0, 100% 94%, 5% 100%); }
+[data-theme=heist] h1 i:nth-child(3n) { background: #d4101f; color: #fbf7ef; transform: translateY(-.05em) rotate(-5deg) scale(1.1); }
+[data-theme=heist] h1 i:nth-child(4n) { font-family: var(--text); font-weight: 600; transform: rotate(3deg) scale(1.06); }
+[data-theme=heist] h1.small { font-size: clamp(34px, 4.4vw, 62px); }
+[data-theme=heist] h1.small span { padding: .06em .22em .1em; background: #fbf7ef; color: #0c0b0f; clip-path: polygon(2% 0, 100% 6%, 97% 100%, 0 95%); }
+[data-theme=heist] h1.small span:last-child { background: #d4101f; color: #fbf7ef; letter-spacing: .06em; }
+[data-theme=heist] .panel { padding: 34px 32px 30px; border: 0; background: linear-gradient(105deg, #d4101f 0 9px, transparent 9.5px), var(--panel); }
+[data-theme=heist] input { color: #0c0b0f; }
+[data-theme=heist] input::placeholder { color: #6e6862; }
+[data-theme=heist] input:focus { border-color: #ffd21f; box-shadow: 0 0 0 2px #ffd21f; }
+[data-theme=heist] .btn { font-size: 19px; text-transform: uppercase; letter-spacing: .02em; transition: transform .08s, background .1s; }
+[data-theme=heist] .btn.big { font-size: 23px; }
+[data-theme=heist] .btn:hover:not(:disabled) { filter: none; background: #fbf7ef; color: #0c0b0f; transform: rotate(-1.5deg) scale(1.03); }
+[data-theme=heist] :is(#tools button, #round, #rebel, #hint, .plate, #emotes button) { clip-path: polygon(3px 0, 100% 2px, calc(100% - 4px) 100%, 0 calc(100% - 2px)); }
+[data-theme=heist] #tools button:hover { background: #d4101f; }
+[data-theme=heist] .link { padding: 1px 12px 3px; background: #0c0b0f; }
+[data-theme=heist] #hint { background: #fbf7ef; color: #0c0b0f; font-size: 21px; }
+[data-theme=heist] #emotes { opacity: .8; }
+[data-theme=heist] .plate { border-left-width: 9px; clip-path: none; }
+[data-theme=heist] .plate .n { font: 400 19px/1.25 var(--display); }
+[data-theme=heist] .plate .s { font-size: 17px; }
+[data-theme=heist] .plate.turn { background: var(--c); color: #0c0b0f; border-color: #fbf7ef; box-shadow: 5px 5px 0 #0c0b0f; }
+[data-theme=heist] .plate.turn :is(.s, .t) { color: #0c0b0f; }
+[data-theme=heist] .plate.turn .clock { background: #0c0b0f; }
+[data-theme=heist] .plate .say { font-size: 21px; padding: 4px 18px 6px; clip-path: polygon(0 12%, 100% 0, 94% 100%, 5% 88%); }
+[data-theme=heist] #banner div { padding: .26em 1.2em .34em; font-size: clamp(38px, 7vw, 108px); text-transform: uppercase; animation-name: stamp; }
+[data-theme=heist] #banner small { font-size: 27px; text-transform: none; }
+[data-theme=heist] #scores h2 { font-size: 36px; text-transform: uppercase; }
+[data-theme=heist] td:last-child { font-size: 24px; }
+[data-theme=heist] dialog { border: 0; border-left: 12px solid #d4101f; font-size: 19px; }
+[data-theme=heist] dialog h3 { color: #ff4a58; font-weight: 400; font-size: 20px; }
+[data-theme=heist] .theme { border-width: 3px; border-color: #0c0b0f; }
+[data-theme=heist] .theme:hover:not(:disabled), [data-theme=heist] .theme[aria-pressed=true] { border-color: #fbf7ef; }
+[data-theme=heist] #menu-error { color: #ff8d96; }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.6) rotate(7deg); } 11% { opacity: 1; transform: scale(.95) rotate(-4deg); } 16%, 86% { opacity: 1; transform: rotate(-3deg); } 100% { opacity: 0; transform: translateX(50vw) rotate(-3deg); } }
