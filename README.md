@@ -74,22 +74,27 @@ This also works with `npm run share`. In PowerShell: `$env:PORT="8081"; npm star
 
 ## The Android app
 
+**[Download tycoon.apk](https://github.com/HFDurkaya/tycoon/releases/latest/download/tycoon.apk)** on an
+Android phone and open it. Android asks to allow installing apps from that source first.
+
 The app plays against bots without any connection, and joins friends through the same
 invite link as the browser: tap the link and then **Open in the Tycoon app**, or paste the
 link into the app. One computer still has to serve the game. It needs Android 8 or newer,
 with an up-to-date Android System WebView (version 111 or newer).
 
-To build it you need Node.js 24 or newer, a [Java 21 JDK](https://adoptium.net/temurin/releases/?version=21)
+### Build it yourself
+
+You need Node.js 24 or newer, a [Java 21 JDK](https://adoptium.net/temurin/releases/?version=21)
 and the [Android SDK](https://developer.android.com/studio), which Android Studio installs. Then:
 
     npm run app
 
-This makes `tycoon.apk`. Send that file to an Android phone and open it there. Android asks
-to allow installing apps from that source first.
+This makes `tycoon.apk`, to install the same way.
 
 - Before sending out an update, raise `version` in `package.json`.
 - The file is signed with the building computer's own key (`~/.android/debug.keystore`). Updates
-  only install over an app signed with the same key, so keep a copy of it. Google Play needs a
+  only install over an app signed with the same key, so keep a copy of it. For the same reason,
+  an app you build does not install over the downloaded one: remove that first. Google Play needs a
   separate key.
 - An iPhone app could be made from the same code with Capacitor, on a Mac. That is untested.
 
